@@ -1,0 +1,31 @@
+cat >> .gitignore <<'EOF'
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.rag.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Local data
+n8n_data/
+postgres_data/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.log
+
+# macOS
+.DS_Store
+EOF

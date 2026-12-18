@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b52">
+
+  <title>Trợ lý kinh doanh</title>
+
+  <style>
+    .quote-info {
+      margin-top: 12px;
+      padding: 12px;
+      background: #eef6ef;
+      border: 1px solid #d2e3d4;
+      border-radius: 10px;
+
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .quote-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .quote-actions button {
+      background: white;
+      color: var(--green);
+      border: 1px solid #b8d3c0;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    :root {
+      --green: #176b52;
+      --ink: #20392f;
+      --muted: #748078;
+      --line: #e2e9e3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      color: var(--ink);
+      background: #eef3ef;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #99c4ae;
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(100%, 960px);
+      height: calc(100dvh - 56px);
+      min-height: 420px;
+      margin: auto;
+
+      display: flex;
+      flex-direction: column;
+
+      background: #fafcf9;
+      border: 1px solid #dce5dd;
+      border-radius: 22px;
+      overflow: hidden;
+
+      box-shadow: 0 12px 50px #20392f09;
+    }
+
+    /* Thanh tiêu đề */
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--line);
+      background: white;
+
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: grid;
+      place-items: center;
+
+      width: 44px;
+      height: 44px;
+
+      border-radius: 14px;
+      color: white;
+      background: var(--green);
+
+      flex-shrink: 0;
+    }
+
+    .brand svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .heading h1 {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+
+    .heading p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 5px 0 0;
+    }
+
+    .new-chat {
+      margin-left: auto;
+      padding: 9px 12px;
+
+      border: 1px solid var(--line);
+      border-radius: 9px;
+
+      background: white;
+      color: var(--green);
+
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Khu vực tin nhắn */
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+      padding: 26px;
+
+      scrollbar-width: thin;
+      scrollbar-color: #cbd8cd transparent;
+    }
+
+    /* Nội dung chào khi chưa có tin nhắn */
+
+    .welcome {
+      padding: 35px 18px 20px;
+      max-width: 680px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .welcome h2 {
+      font-size: clamp(25px, 4vw, 34px);
+      letter-spacing: -1px;
+      line-height: 1.25;
+      margin: 14px 0;
+    }
+
+    .welcome p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--muted);
+      margin: 0 0 25px;
+    }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .suggestion {
+      text-align: left;
+      padding: 16px;
+
+      border: 1px solid var(--line);
+      border-radius: 12px;
+
+      background: white;
+      color: var(--ink);
+
+      line-height: 1.6;
+      font-size: 12px;
+    }
+
+    .suggestion strong {
+      display: block;
+      color: var(--green);
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .suggestion:hover {
+      border-color: #9dbda9;
+      background: #f6faf6;
+    }
+
+    /* Bong bóng tin nhắn */
+
+    .message {
+      margin-bottom: 23px;
+
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 10px;
+      background: #e2eee5;
+      color: var(--green);
+
+      font-size: 10px;
+      font-weight: 750;
+
+      flex-shrink: 0;
+      margin-top: 20px;
+    }
+
+    .user .avatar {
+      background: #e7ebf4;
+      color: #506792;
+    }
+
+    .message-main {
+      max-width: 82%;
+      min-width: 0;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+
+      margin: 0 3px 6px;
+
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .message-meta .name {
+      font-weight: 650;
+    }
+
+    .user .message-meta {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      padding: 14px 17px;
+
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 3px 15px 15px 15px;
+
+      font-size: 14px;
+      line-height: 1.85;
+
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user .bubble {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+      border-radius: 15px 3px 15px 15px;
+    }
+
+    .message.error .bubble {
+      background: #fff7f5;
+      border-color: #edd6d0;
+      color: #963f34;
+    }
+
+    .bubble strong {
+      font-weight: 700;
+    }
+
+    .bubble code {
+      padding: 2px 5px;
+      background: #edf3ee;
+      border-radius: 4px;
+      font: 12px ui-monospace, monospace;
+    }
+
+    /* Nút sao chép */
+
+    .copy {
+      display: block;
+      margin: 6px 0 0 auto;
+      padding: 3px 6px;
+
+      color: var(--muted);
+      font-size: 10px;
+
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+    }
+
+    .copy:hover {
+      color: var(--green);
+      background: #eaf1eb;
+    }
+
+    /* Hiệu ứng đang trả lời */
+
+    .typing {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 0;
+    }
+
+    .typing span {
+      width: 6px;
+      height: 6px;
+
+      border-radius: 50%;
+      background: #8aa996;
+
+      animation: pulse 1.1s infinite;
+    }
+
+    .typing span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      70%,
+      100% {
+        opacity: 0.35;
+        transform: translateY(0);
+      }
+
+      35% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Khu vực nhập tin nhắn */
+
+    .composer-area {
+      padding: 12px 26px 18px;
+      border-top: 1px solid var(--line);
+      background: #fafcf9;
+      flex-shrink: 0;
+    }
+
+    .composer-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+
+      margin: 0 3px 9px;
+
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    #chat-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+
+      padding: 7px;
+
+      background: white;
+      border: 1px solid #c7d9cb;
+      border-radius: 12px;
+    }
+
+    #chat-form:focus-within {
+      border-color: #7ba98d;
+      box-shadow: 0 0 0 3px #dcebe044;
+    }
+
+    #message {
+      flex: 1;
+      min-width: 0;
+      min-height: 43px;
+      max-height: 120px;
+
+      padding: 10px;
+
+      resize: none;
+      border: 0;
+      outline: none;
+
+      background: transparent;
+      color: var(--ink);
+
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    #message::placeholder {
+      color: #9aa49b;
+    }
+
+    #send {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+
+      height: 41px;
+      padding: 0 17px;
+
+      border: 0;
+      border-radius: 8px;
+
+      background: var(--green);
+      color: white;
+
+      font-size: 13px;
+    }
+
+    #send svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: #89968c;
+      margin: 9px 0 0;
+    }
+
+    /* Giao diện điện thoại */
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0;
+      }
+
+      .app {
+        height: 100dvh;
+        min-height: 0;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .header {
+        padding: 15px;
+        gap: 10px;
+      }
+
+      .heading h1 {
+        font-size: 17px;
+      }
+
+      .heading p {
+        font-size: 10px;
+      }
+
+      .brand {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+      }
+
+      .new-chat {
+        font-size: 10px;
+        padding: 8px;
+      }
+
+      #messages {
+        padding: 20px 12px;
+      }
+
+      .welcome {
+        padding: 20px 6px;
+      }
+
+      .suggestions {
+        grid-template-columns: 1fr;
+      }
+
+      .suggestion {
+        padding: 12px 15px;
+      }
+
+      .suggestion strong {
+        margin-bottom: 2px;
+      }
+
+      .message {
+        gap: 6px;
+      }
+
+      .message-main {
+        max-width: 86%;
+      }
+
+      .avatar {
+        width: 25px;
+        height: 25px;
+        font-size: 9px;
+      }
+
+      .bubble {
+        font-size: 13px;
+        padding: 11px 13px;
+      }
+
+      .composer-area {
+        padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      }
+
+      .keyboard-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <header class="header">
+      <div class="brand" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M5 5h14v11H9l-4 3V5Z"></path>
+          <path d="M8 9h8M8 12h5"></path>
+        </svg>
+      </div>
+
+      <div class="heading">
+        <h1>Trợ lý kinh doanh</h1>
+        <p>Sản phẩm, tồn kho và báo giá trong một cuộc trò chuyện</p>
+      </div>
+
+      <button class="new-chat" id="new-chat" type="button">
+        + Chat mới
+      </button>
+    </header>
+
+    <section id="messages" role="log" aria-label="Cuộc trò chuyện" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <span class="eyebrow">TRỢ LÝ CỦA BẠN</span>
+
+        <h2>
+          Hôm nay bạn cần<br>
+          hỗ trợ điều gì?
+        </h2>
+
+        <p>
+          Tra cứu sản phẩm, kiểm tra tồn kho hoặc theo dõi báo giá.<br>
+          Chọn gợi ý bên dưới để bắt đầu.
+        </p>
+
+        <div class="suggestions">
+          <button class="suggestion" type="button" data-prompt="Giới thiệu các mặt hàng hiện có.">
+            <strong>Khám phá sản phẩm</strong>
+            Xem các mặt hàng đang có
+          </button>
+
+          <button class="suggestion" type="button"
+            data-prompt="Chuột không dây có giá bao nhiêu và còn bao nhiêu hàng?">
+            <strong>Kiểm tra tồn kho</strong>
+            Tra giá và số lượng còn lại
+          </button>
+
+          <button class="suggestion" type="button" data-prompt="Tôi muốn kiểm tra trạng thái một báo giá.">
+            <strong>Theo dõi báo giá</strong>
+            Kiểm tra tiến độ phê duyệt
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="composer-area">
+      <div class="composer-info">
+        <span id="status" role="status">
+          Sẵn sàng nhận câu hỏi
+        </span>
+
+        <span class="keyboard-hint">
+          Enter để gửi · Shift + Enter xuống dòng
+        </span>
+      </div>
+
+      <form id="chat-form">
+        <textarea id="message" rows="1" placeholder="Nhập yêu cầu của bạn…" aria-label="Tin nhắn" autocomplete="off"
+          required maxlength="4000"></textarea>
+
+        <button id="send" type="submit">
+          <span id="send-label">Gửi</span>
+
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m5 12 14-7-4 14-3-7-7 0Z"></path>
+            <path d="m12 12 7-7"></path>
+          </svg>
+        </button>
+      </form>
+
+      <p class="footer-note">Business AI Agent</p>
+    </div>
+
+  </main>
+
+  <script>
+    function addQuoteActions(row, quotes) {
+      if (!Array.isArray(quotes)) return;
+
+      const names = {
+        draft: "Bản nháp",
+        pending_approval: "Chờ quản lý duyệt",
+        approved: "Đã được quản lý duyệt",
+        rejected: "Đã bị từ chối"
+      };
+
+      for (const quote of quotes) {
+        if (
+          !Number.isSafeInteger(quote.id) ||
+          quote.id <= 0
+        ) {
+          continue;
+        }
+
+        const status = names[quote.status] || quote.status;
+
+        const total = new Intl.NumberFormat("vi-VN").format(
+          quote.total
+        );
+
+        const info = document.createElement("div");
+
+        info.className = "quote-info";
+
+        info.textContent =
+          `Mã báo giá: BG-${quote.id}\n` +
+          `Trạng thái: ${status}\n` +
+          `Tổng tiền: ${total} ${quote.currency || "VND"}`;
+
+        const actions = document.createElement("div");
+
+        actions.className = "quote-actions";
+
+        // Nút kiểm tra trạng thái.
+        const check = document.createElement("button");
+
+        check.type = "button";
+        check.textContent = "Kiểm tra trạng thái";
+
+        check.addEventListener("click", () => {
+          if (isSending) return;
+
+          input.value =
+            `Kiểm tra trạng thái báo giá số ${quote.id}.`;
+
+          resizeInput();
+
+          form.requestSubmit();
+        });
+
+        // Nút chuẩn bị thông tin để gửi quản lý.
+        const copy = document.createElement("button");
+
+        copy.type = "button";
+        copy.textContent = "Sao chép gửi quản lý";
+
+        copy.addEventListener("click", async () => {
+          const link = new URL(
+            location.pathname,
+            location.origin
+          );
+
+          link.searchParams.set("quote_id", quote.id);
+
+          const docs = new URL("/docs", location.origin);
+
+          const text = [
+            `Nhờ quản lý kiểm tra báo giá BG-${quote.id}.`,
+            `Khách hàng: ${quote.customer_name}`,
+            `Sản phẩm: ${quote.product_name}`,
+            `Số lượng: ${quote.quantity}`,
+            `Tổng tiền: ${total} ${quote.currency || "VND"}`,
+            `Trạng thái khi chia sẻ: ${status}`,
+            `Mở chat để kiểm tra: ${link.href}`,
+            `Duyệt qua API quản lý: ${docs.href}`,
+            `Chọn POST /quotes/{quote_id}/review, nhập quote_id = ${quote.id}.`
+          ].join("\n");
+
+          try {
+            if (
+              !navigator.clipboard ||
+              !window.isSecureContext
+            ) {
+              throw new Error("clipboard");
+            }
+
+            await navigator.clipboard.writeText(text);
+
+            copy.textContent =
+              "Đã sao chép — bạn dán để gửi";
+
+          } catch {
+            const note = document.createElement("textarea");
+
+            note.value = text;
+            note.readOnly = true;
+
+            note.setAttribute(
+              "aria-label",
+              "Nội dung gửi quản lý"
+            );
+
+            note.style.cssText = `
+          width: 100%;
+          min-height: 200px;
+          margin-top: 10px;
+          padding: 10px;
+          font: 12px monospace;
+        `;
+
+            info.appendChild(note);
+
+            note.focus();
+            note.select();
+
+            copy.textContent =
+              "Nhấn Ctrl+C / ⌘C để sao chép";
+          }
+
+          setTimeout(() => {
+            copy.textContent = "Sao chép gửi quản lý";
+          }, 3500);
+        });
+
+        actions.append(check, copy);
+
+        info.appendChild(actions);
+
+        row
+          .querySelector(".message-main")
+          .appendChild(info);
+      }
+
+      scrollToBottom();
+    }
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message");
+    const messages = document.getElementById("messages");
+    const button = document.getElementById("send");
+
+    const sendLabel = document.getElementById("send-label");
+    const statusText = document.getElementById("status");
+    const newChatButton = document.getElementById("new-chat");
+
+    const welcomeHTML = document.getElementById("welcome").outerHTML;
+
+    let isSending = false;
+
+    // Tạo mã UUID cho hội thoại và từng yêu cầu.
+    function createUUID() {
+      if (typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+
+      // Dùng khi mở trang qua HTTP trong mạng LAN.
+      const bytes = new Uint8Array(16);
+
+      crypto.getRandomValues(bytes);
+
+      bytes[6] = (bytes[6] & 15) | 64;
+      bytes[8] = (bytes[8] & 63) | 128;
+
+      const hex = Array.from(
+        bytes,
+        value => value.toString(16).padStart(2, "0")
+      ).join("");
+
+      return [
+        hex.slice(0, 8),
+        hex.slice(8, 12),
+        hex.slice(12, 16),
+        hex.slice(16, 20),
+        hex.slice(20)
+      ].join("-");
+    }
+
+    function saveSession(id) {
+      try {
+        sessionStorage.setItem("business-chat-session", id);
+      } catch {
+        // Vẫn sử dụng được nếu trình duyệt chặn sessionStorage.
+      }
+
+      return id;
+    }
+
+    let sessionId;
+
+    try {
+      sessionId = sessionStorage.getItem("business-chat-session");
+    } catch {
+      sessionId = null;
+    }
+
+    const uuidPattern =
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+    if (!sessionId || !uuidPattern.test(sessionId)) {
+      sessionId = saveSession(createUUID());
+    }
+
+    function scrollToBottom() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function resizeInput() {
+      input.style.height = "auto";
+
+      input.style.height =
+        Math.min(input.scrollHeight, 120) + "px";
+    }
+
+    // Hiển thị **chữ đậm** và `mã`.
+    // Nội dung Agent không được chèn trực tiếp bằng innerHTML.
+    function renderAnswer(element, text) {
+      const parts = text.split(
+        /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g
+      );
+
+      for (const part of parts) {
+        if (
+          part.startsWith("**") &&
+          part.endsWith("**") &&
+          part.length > 4
+        ) {
+          const strong = document.createElement("strong");
+
+          strong.textContent = part.slice(2, -2);
+
+          element.appendChild(strong);
+
+        } else if (
+          part.startsWith("`") &&
+          part.endsWith("`") &&
+          part.length > 2
+        ) {
+          const code = document.createElement("code");
+
+          code.textContent = part.slice(1, -1);
+
+          element.appendChild(code);
+
+        } else {
+          element.appendChild(
+            document.createTextNode(part)
+          );
+        }
+      }
+    }
+
+    function addMessage(role, text, isError = false) {
+      // Ẩn phần gợi ý khi bắt đầu trò chuyện.
+      document.getElementById("welcome")?.remove();
+
+      const row = document.createElement("article");
+
+      row.className =
+        "message " + role + (isError ? " error" : "");
+
+      const avatar = document.createElement("div");
+
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "BẠN" : "AI";
+      avatar.setAttribute("aria-hidden", "true");
+
+      const main = document.createElement("div");
+
+      main.className = "message-main";
+
+      const meta = document.createElement("div");
+
+      meta.className = "message-meta";
+
+      const name = document.createElement("span");
+
+      name.className = "name";
+
+      name.textContent =
+        role === "user" ? "Bạn" : "Trợ lý kinh doanh";
+
+      const time = document.createElement("time");
+
+      const now = new Date();
+
+      time.dateTime = now.toISOString();
+
+      time.textContent = now.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      meta.append(name, time);
+
+      const bubble = document.createElement("div");
+
+      bubble.className = "bubble";
+
+      if (role === "assistant") {
+        renderAnswer(bubble, text);
+      } else {
+        bubble.textContent = text;
+      }
+
+      main.append(meta, bubble);
+
+      // Nút sao chép câu trả lời.
+      if (role === "assistant" && !isError) {
+        const copy = document.createElement("button");
+
+        copy.type = "button";
+        copy.className = "copy";
+        copy.textContent = "Sao chép";
+
+        copy.setAttribute(
+          "aria-label",
+          "Sao chép câu trả lời"
+        );
+
+        copy.addEventListener("click", async () => {
+          try {
+            if (
+              !navigator.clipboard ||
+              !window.isSecureContext
+            ) {
+              throw new Error("clipboard");
+            }
+
+            await navigator.clipboard.writeText(text);
+
+            copy.textContent = "Đã sao chép";
+
+          } catch {
+            const selection = window.getSelection();
+            const range = document.createRange();
+
+            range.selectNodeContents(bubble);
+
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            copy.textContent = "Nhấn Ctrl+C / ⌘C";
+          }
+
+          setTimeout(() => {
+            copy.textContent = "Sao chép";
+          }, 2500);
+        });
+
+        main.appendChild(copy);
+      }
+
+      row.append(avatar, main);
+
+      messages.appendChild(row);
+
+      scrollToBottom();
+
+      return row;
+    }
+
+    function addTyping() {
+      const row = addMessage("assistant", "");
+
+      row.setAttribute(
+        "aria-label",
+        "Trợ lý đang trả lời"
+      );
+
+      const bubble = row.querySelector(".bubble");
+
+      const dots = document.createElement("div");
+
+      dots.className = "typing";
+      dots.setAttribute("aria-hidden", "true");
+
+      for (let i = 0; i < 3; i++) {
+        dots.appendChild(
+          document.createElement("span")
+        );
+      }
+
+      bubble.appendChild(dots);
+
+      row.querySelector(".copy")?.remove();
+
+      scrollToBottom();
+
+      return row;
+    }
+
+    function bindSuggestions() {
+      document.querySelectorAll(".suggestion").forEach(item => {
+        item.addEventListener("click", () => {
+          if (isSending) return;
+
+          input.value = item.dataset.prompt;
+
+          resizeInput();
+
+          input.focus();
+        });
+      });
+    }
+
+    // Tự tăng chiều cao ô nhập.
+    input.addEventListener("input", resizeInput);
+
+    // Enter gửi; Shift + Enter xuống dòng.
+    input.addEventListener("keydown", event => {
+      if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+      ) {
+        event.preventDefault();
+
+        if (!isSending) {
+          form.requestSubmit();
+        }
+      }
+    });
+
+    // Bắt đầu hội thoại mới.
+    newChatButton.addEventListener("click", () => {
+      if (isSending) return;
+
+      sessionId = saveSession(createUUID());
+
+      // Khôi phục nội dung chào tĩnh của giao diện.
+      messages.innerHTML = welcomeHTML;
+
+      input.value = "";
+
+      resizeInput();
+
+      statusText.textContent =
+        "Sẵn sàng nhận câu hỏi";
+
+      bindSuggestions();
+
+      input.focus();
+    });
+
+    // Gửi tin nhắn tới FastAPI.
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const message = input.value.trim();
+
+      if (!message || isSending) return;
+
+      isSending = true;
+
+      addMessage("user", message);
+
+      input.value = "";
+
+      resizeInput();
+
+      button.disabled = true;
+      newChatButton.disabled = true;
+
+      sendLabel.textContent = "Đang gửi";
+
+      statusText.textContent =
+        "Trợ lý đang xử lý yêu cầu…";
+
+      const typing = addTyping();
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            message: message,
+            session_id: sessionId,
+            request_id: createUUID()
+          })
+        });
+
+        const raw = await response.text();
+
+        let data;
+
+        try {
+          data = JSON.parse(raw);
+
+        } catch {
+          throw new Error(
+            `Máy chủ trả HTTP ${response.status}, ` +
+            "phản hồi chưa đúng định dạng."
+          );
+        }
+
+        if (!response.ok) {
+          const detail = data.detail;
+
+          let errorMessage;
+
+          if (typeof detail === "string") {
+            errorMessage = detail;
+
+          } else if (Array.isArray(detail)) {
+            errorMessage = detail
+              .map(item => item.msg)
+              .join("; ");
+
+          } else {
+            errorMessage =
+              `Không xử lý được yêu cầu ` +
+              `(HTTP ${response.status}).`;
+          }
+
+          throw new Error(errorMessage);
+        }
+
+        if (
+          typeof data.answer !== "string" ||
+          !data.answer.trim()
+        ) {
+          throw new Error(
+            "Chưa nhận được nội dung trả lời từ trợ lý."
+          );
+        }
+
+        typing.remove();
+
+        const answerRow = addMessage(
+          "assistant",
+          data.answer
+        );
+
+        addQuoteActions(answerRow, data.quotes);
+
+        if (data.quote_metadata_error) {
+          addMessage(
+            "assistant",
+            data.quote_metadata_error,
+            true
+          );
+        }
+        statusText.textContent =
+          "Bạn có thể tiếp tục đặt câu hỏi";
+
+      } catch (error) {
+        typing.remove();
+
+        const errorMessage =
+          error instanceof TypeError
+            ? "Không kết nối được máy chủ. " +
+            "Hãy kiểm tra backend đang chạy."
+            : "Lỗi: " + error.message;
+
+        addMessage("assistant", errorMessage, true);
+
+        statusText.textContent =
+          "Yêu cầu chưa hoàn tất";
+
+      } finally {
+        isSending = false;
+
+        button.disabled = false;
+        newChatButton.disabled = false;
+
+        sendLabel.textContent = "Gửi";
+
+        input.focus();
+
+        scrollToBottom();
+      }
+    });
+
+    bindSuggestions();
+    // Khi quản lý mở liên kết, điền sẵn câu hỏi đúng mã báo giá.
+    const linkedId = new URL(
+      location.href
+    ).searchParams.get("quote_id");
+
+    if (linkedId && /^\d+$/.test(linkedId)) {
+      const id = Number(linkedId);
+
+      if (Number.isSafeInteger(id) && id > 0) {
+        input.value =
+          `Kiểm tra trạng thái báo giá số ${id}.`;
+
+        resizeInput();
+
+        statusText.textContent =
+          `Đang mở báo giá BG-${id}. Bấm Gửi để kiểm tra.`;
+      }
+    }
+  </script>
+</body>
+
+</html>

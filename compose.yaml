@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: agentdb
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U agent -d agentdb" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD}@db:5432/agentdb
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/sales-agent
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ./app:/app/app:ro
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+
+    ports:
+      - "127.0.0.1:5678:5678"
+
+    environment:
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+      TZ: Asia/Ho_Chi_Minh
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres_data:
+  n8n_data:
